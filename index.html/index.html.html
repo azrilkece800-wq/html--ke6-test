@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Datang di Web Ini</title>
+    <!-- Font modern dari Google Fonts -->
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            /* Background langit malam musim dingin */
+            background: linear-gradient(to bottom, #0b132b, #1c2541, #3a506b);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        /* --- 1. EFEK GUNUNG ESTETIK (CSS SHAPES) --- */
+        .gunung-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 45vh;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .gunung {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+        }
+
+        .gunung-1 {
+            left: -10%;
+            border-width: 0 35vw 42vh 35vw;
+            border-color: transparent transparent #1f2d4a transparent;
+        }
+
+        .gunung-2 {
+            right: -15%;
+            border-width: 0 40vw 48vh 40vw;
+            border-color: transparent transparent #162138 transparent;
+        }
+
+        .gunung-3 {
+            left: 25%;
+            border-width: 0 30vw 35vh 30vw;
+            border-color: transparent transparent #2a3d66 transparent;
+        }
+
+        /* --- 2. CANVAS HUJAN SALJU --- */
+        #saljuCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- 3. ANIMASI SAAT BARU MASUK WEB --- */
+        .animasi-masuk {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: munculHalus 1.2s ease-out forwards;
+        }
+
+        .delay-1 { animation-delay: 0.3s; }
+        .delay-2 { animation-delay: 0.6s; }
+        .delay-3 { animation-delay: 0.9s; }
+
+        @keyframes munculHalus {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- JUDUL & TOMBOL LAGU --- */
+        h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: 10px;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        p.subjudul {
+            font-size: 1.1rem;
+            color: #d0e1f9;
+            margin-bottom: 25px;
+        }
+
+        .btn-lagu {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            color: white;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            margin-bottom: 40px;
+        }
+
+        .btn-lagu:hover {
+            background: white;
+            color: #1c2541;
+            transform: scale(1.05);
+        }
+
+        .btn-lagu.playing {
+            background: #4cc9f0;
+            color: #0b132b;
+            border-color: #4cc9f0;
+            box-shadow: 0 0 20px #4cc9f0;
+        }
+
+        /* --- 4. GALERI GAMBAR INTERAKTIF --- */
+        .galeri {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            max-width: 900px;
+        }
+
+        .kartu-gambar {
+            width: 240px;
+            height: 160px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .kartu-gambar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Animasi saat gambar diklik */
+        .animasi-klik {
+            animation: lompatPutar 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-color: #4cc9f0;
+            box-shadow: 0 0 25px rgba(76, 201, 240, 0.8);
+        }
+
+        @keyframes lompatPutar {
+            0% { transform: scale(1) rotate(0deg); }
+            40% { transform: scale(1.15) rotate(-4deg); }
+            70% { transform: scale(0.95) rotate(3deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Lapisan Gunung & Salju -->
+    <div class="gunung-container">
+        <div class="gunung gunung-1"></div>
+        <div class="gunung gunung-2"></div>
+        <div class="gunung gunung-3"></div>
+    </div>
+    <canvas id="saljuCanvas"></canvas>
+
+    <!-- Konten Utama -->
+    <h1 class="animasi-masuk">Selamat Datang di Web Ini</h1>
+    <p class="subjudul animasi-masuk delay-1">Nikmati suasana malam bersalju & klik gambar di bawah kuat kan volume untuk mendengar kan musik nya</p>
+
+    <!-- Tombol Pemutar Lagu -->
+    <button id="tombolLagu" class="btn-lagu animasi-masuk delay-2">▶️ Putar Lagu Santai</button>
+
+    <!-- Galeri Gambar (Ganti link src dengan nama file fotomu sendiri jika mau) -->
+    <div class="galeri animasi-masuk delay-3">
+        <div class="kartu-gambar" onclick="animasikanGambar(this)">
+            <img src="gunung-malam.jpg" alt="Gunung Malam">
+        </div>
+        <div class="kartu-gambar" onclick="animasikanGambar(this)">
+            <img src="gunung-salju.jpg" alt="Pemandangan Salju">
+        </div>
+        <div class="kartu-gambar" onclick="animasikanGambar(this)">
+            <img src="puncak-gunung.jpg" alt="Puncak Gunung">
+        </div>
+    </div>
+
+    <!-- Audio Lagu (Menggunakan musik instrumental online gratis, bisa diganti src="lagu.mp3") -->
+    <audio id="audioLagu" loop>
+        <source src="antent-hope-to-see-you-again-dreamscape.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // --- 1. LOGIKA TOMBOL LAGU (PLAY / PAUSE) ---
+        const tombolLagu = document.getElementById("tombolLagu");
+        const audioLagu = document.getElementById("audioLagu");
+        let sedangPutar = false;
+
+        tombolLagu.addEventListener("click", function() {
+            if (!sedangPutar) {
+                audioLagu.play();
+                tombolLagu.textContent = "⏸️ Jeda Lagu";
+                tombolLagu.classList.add("playing");
+                sedangPutar = true;
+            } else {
+                audioLagu.pause();
+                tombolLagu.textContent = "▶️ Putar Lagu Santai";
+                tombolLagu.classList.remove("playing");
+                sedangPutar = false;
+            }
+        });
+
+        // --- 2. LOGIKA ANIMASI SAAT GAMBAR DIKLIK ---
+        function animasikanGambar(elemen) {
+            // Hapus kelas animasi dulu agar bisa diulang berkali-kali saat diklik lagi
+            elemen.classList.remove("animasi-klik");
+            void elemen.offsetWidth; // Trik me-reset animasi CSS
+            elemen.classList.add("animasi-klik");
+        }
+
+        // --- 3. LOGIKA EFEK SALJU TURUN (CANVAS) ---
+        const canvas = document.getElementById("saljuCanvas");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const jumlahSalju = 100;
+        const butiranSalju = [];
+
+        for (let i = 0; i < jumlahSalju; i++) {
+            butiranSalju.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 3.5 + 1,
+                speedY: Math.random() * 1.5 + 0.5,
+                speedX: Math.random() * 0.6 - 0.3
+            });
+        }
+
+        function gambarSalju() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.beginPath();
+
+            for (let i = 0; i < jumlahSalju; i++) {
+                const s = butiranSalju[i];
+                ctx.moveTo(s.x, s.y);
+                ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+
+                // Gerakkan salju ke bawah dan sedikit ke samping
+                s.y += s.speedY;
+                s.x += s.speedX;
+
+                // Kembalikan ke atas jika sudah sampai bawah layar
+                if (s.y > canvas.height) {
+                    s.y = -5;
+                    s.x = Math.random() * canvas.width;
+                }
+            }
+            ctx.fill();
+            requestAnimationFrame(gambarSalju);
+        }
+
+        gambarSalju();
+
+        // Sesuaikan ukuran salju jika layar diubah ukurannya
+        window.addEventListener("resize", () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+
+</body>
+</html>
+<body>
+    <h1>jadi ini adalah web ke 3 ya kalo ada saran dan masukan chat yaa hehe</h1>
